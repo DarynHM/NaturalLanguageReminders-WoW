@@ -456,8 +456,11 @@ function Options.Build()
     end
 end
 
+-- The panel has no parent until the Settings window first displays it, and a
+-- parentless frame counts as visible, so require a parent: otherwise an
+-- unlocked indicator would show from login until the options were opened.
 function Options.IsShown()
-    return panel ~= nil and panel:IsVisible()
+    return panel ~= nil and panel:GetParent() ~= nil and panel:IsVisible()
 end
 
 function Options.Open()

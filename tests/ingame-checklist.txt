@@ -94,3 +94,7 @@ Lines starting with "--" are notes, not commands.
 /remind tonight tp night
 -- Confirmations say tomorrow 7:30 AM and today 10:00 PM
 /run print("StaticPopup", StaticPopup_Show and "yes" or "no")
+
+-- ICON AT LOGIN
+-- Options > On-screen indicator: untick Lock position, keep "Only when a reminder is due" on, have no fired reminders, then restart the game
+-- The icon stays hidden after login; it shows (for dragging) only while the options panel is open
