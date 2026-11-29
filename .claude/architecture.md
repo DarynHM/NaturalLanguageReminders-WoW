@@ -164,7 +164,7 @@ Modes only matter for place windows. For time reminders the word is simply claim
 ## Common changes
 
 **Add an NPC trigger** (e.g. a stable master):
-1. `Parser.lua`: add words to `NPC_WORDS1` / `NPC_WORDS2` and a display name to `NPC_NAMES`.
+1. `Parser.lua`: add words to `NPC_WORDS1` / `NPC_WORDS2` and a display name to `NPC_NAMES`. Plurals and -ing / -er forms come free through `NPC_ENDINGS`; add a verb to `NPC_VERBS` if "next time I <verb>" makes sense.
 2. `Places.lua`: map the opening event to the kind in `NPC_EVENTS`. Registration is wrapped in `pcall`, so unknown events are skipped.
 3. Add tests (parse and fire), and update the README and the `/remind` help lines in `Commands.showHelp`.
 

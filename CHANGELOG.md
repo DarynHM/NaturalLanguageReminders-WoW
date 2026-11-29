@@ -1,5 +1,11 @@
 # Natural Language Reminders
 
+## 0.2.1
+
+- "At the bank" could be read as a place name instead of the bank, so only "banker" worked. Bank, trainer and the other NPC words now win over place names.
+- NPC words are looser: `at bank` / `at AH` without "the", plurals and endings (`bankers`, `vendors`, `mailboxes`), and doing it instead of naming it (`next time I bank`, `when I'm training`, `whenever I repair`, `next time I fly`).
+- The on-screen icon no longer shows at login when it's unlocked and nothing is due.
+
 ## 0.2.0
 
 - Renamed from RemindMe to Natural Language Reminders. The `/remind` command is unchanged.

@@ -26,7 +26,7 @@ I wanted a quick way to set reminders without leaving the game. Type it once, th
 
 - **Times:** `in 20 minutes`, `1h30m`, `at 5pm`, `noon`, `tomorrow`, `tomorrow morning`, `friday night`, `tmrw`, `@5pm`. You can choose what time "morning" and "night" mean in the options.
 - **Places:** `when I get to Ironforge`, `next time I'm in org`, `at IF`. It fires when you arrive. It knows the usual short names too: `sw`, `uc` and so on.
-- **NPCs:** next time you open a trainer, mailbox, vendor, bank, guild bank, auction house or flight master.
+- **NPCs:** next time you open a trainer, mailbox, vendor, bank, guild bank, auction house or flight master. `at the bank`, `at bank`, `next time I bank` and `when I'm training` all work.
 - **Time and place together:** `tomorrow when I get to IF`, `after 5pm when I'm in org`, `before 8pm next time I'm at the bank`. If the day ends and you never got there, it tells you that you missed it. If you're already there when the time comes, it asks whether to wait for your next arrival.
 - **Repeating:** `every day at 5pm`, `daily`, `every 2h`, `always`, `whenever I get to org`, `every day when I get to org` (once a day).
 - **Priority:** add `-L`, `-M` or `-H` (or say `quietly` / `urgent`, or start with `!`). Each priority gets its own alerts, which you set up in the options.

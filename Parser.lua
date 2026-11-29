@@ -532,17 +532,60 @@ local NPC_WORDS1 = {
     mailbox = "mailbox", mail = "mailbox", mbox = "mailbox",
     vendor = "vendor", merchant = "vendor", merch = "vendor",
     bank = "bank", banker = "bank", gbank = "gbank", gb = "gbank",
-    ah = "ah", auctioneer = "ah", fp = "flight", fm = "flight",
+    ah = "ah", auctioneer = "ah", auction = "ah", fp = "flight", fm = "flight",
+    flightmaster = "flight",
 }
+
+-- Endings stripped from an NPC word that isn't in the table as typed:
+-- "bankers", "banking", "vendors", "mailboxes", "auctions". The stem must
+-- still be 3+ letters, so short words ("ah", "fp", "wm") never stretch.
+local NPC_ENDINGS = { "s", "es", "ing", "ed", "er" }
+
+local function npcWord(w)
+    if not w then return nil end
+    if NPC_WORDS1[w] then return NPC_WORDS1[w] end
+    for _, suf in ipairs(NPC_ENDINGS) do
+        local stem = w:sub(1, -#suf - 1)
+        if #stem >= 3 and w:sub(-#suf) == suf and NPC_WORDS1[stem] then return NPC_WORDS1[stem] end
+    end
+    return nil
+end
+
+-- Two-word names, allowing a plural second word ("flight masters").
+local function npcWords2(w1, w2)
+    for _, suf in ipairs({ "", "s", "es" }) do
+        if suf == "" or w2:sub(-#suf) == suf then
+            local k = NPC_WORDS2[w1 .. " " .. w2:sub(1, #w2 - #suf)]
+            if k then return k end
+        end
+    end
+    return nil
+end
+
+-- Doing it instead of naming the NPC: "next time I bank", "when I'm
+-- banking", "when I train", "whenever I repair". Without "I" only the -ing
+-- form counts ("when banking").
+local NPC_VERBS = { bank = "bank", train = "trainer", mail = "mailbox", repair = "vendor", fly = "flight" }
+
+local function npcVerb(w, needIng)
+    if not w then return nil end
+    if w:sub(-3) == "ing" then
+        local stem = w:sub(1, -4)
+        return NPC_VERBS[stem] or NPC_VERBS[stem .. "e"]
+    end
+    if needIng then return nil end
+    return NPC_VERBS[w]
+end
 
 -- "when i get to " and friends. Built as (prefix x verb) combinations.
 -- Entries are { pattern, repeats }: "whenever"/"every time" make it repeat.
 local LEAD_PATTERNS = {}
+local LEAD_PREFIXES = {
+    { "whenever", true }, { "every%s*time", true }, { "each%s+time", true },
+    { "when", false }, { "next%s+time", false }, { "the%s+next%s+time", false }, { "once", false },
+}
 do
-    local prefixes = {
-        { "whenever", true }, { "every%s*time", true }, { "each%s+time", true },
-        { "when", false }, { "next%s+time", false }, { "the%s+next%s+time", false }, { "once", false },
-    }
+    local prefixes = LEAD_PREFIXES
     local verbs = {
         "i%s+get%s+back%s+to", "i%s+get%s+to", "i%s+get%s+into", "i%s+reach",
         "i%s+arrive%s+in", "i%s+arrive%s+at", "i'?m%s+back%s+in", "i'?m%s+in", "i'?m%s+at",
@@ -576,10 +619,12 @@ local ARTICLES = { a = true, an = true, the = true }
 local function matchNpc(words)
     local i = (words[1] and ARTICLES[words[1][3]]) and 2 or 1
     local w1, w2 = words[i], words[i + 1]
-    if w1 and w2 and NPC_WORDS2[w1[3] .. " " .. w2[3]] then
-        return NPC_WORDS2[w1[3] .. " " .. w2[3]], w2[2]
+    if w1 and w2 then
+        local k = npcWords2(w1[3], w2[3])
+        if k then return k, w2[2] end
     end
-    if w1 and NPC_WORDS1[w1[3]] then return NPC_WORDS1[w1[3]], w1[2] end
+    local k = w1 and npcWord(w1[3])
+    if k then return k, w1[2] end
     return nil
 end
 
@@ -667,6 +712,21 @@ local function extractPlace(l, text, isFree, claim, places)
             end
         end
     end
+    -- "next time I bank", "when I'm banking", "when banking"
+    for _, p in ipairs(LEAD_PREFIXES) do
+        for _, subj in ipairs({ "i%s+", "i'?m%s+", "i%s+am%s+", "" }) do
+            local kind
+            local r = findFree(l, "%f[%w]" .. p[1] .. "%s+" .. subj .. "(%a+)%f[^%w']", isFree,
+                function(_, _, w)
+                    kind = npcVerb(w, subj == "")
+                    return kind ~= nil
+                end)
+            if r then
+                claim(r[1], r[2])
+                return npcTrigger(kind), p[2]
+            end
+        end
+    end
     return nil
 end
 
@@ -692,16 +752,25 @@ local function extractBarePlace(l, text, isFree, claim, places)
                     if #alias >= 3 then return not COMMON_WORDS[alias] end
                     return text:sub(as, ae):find("^%u+$") ~= nil
                 end)
+                -- NPC words win a tie with a place name: subzones such as
+                -- "The Bank" would otherwise turn "at the bank" into a zone.
+                local npc, npcEnd = matchNpc(words)
+                if npc and prep == "in" and not (npc == "bank" or npc == "gbank" or npc == "ah") then
+                    npc = nil
+                end
+                if npc and not (words[1] and ARTICLES[words[1][3]]) then
+                    -- No article: "at bank", "at AH". Short lowercase words
+                    -- ("at ah") stay text, like short aliases.
+                    local typed = text:sub(words[1][1], npcEnd)
+                    if #typed < 3 and not typed:find("^%u+$") then npc = nil end
+                end
+                if npc and (not key or npcEnd >= keyEnd) then
+                    claim(s, npcEnd)
+                    return npcTrigger(npc)
+                end
                 if key and #key >= 2 then
                     claim(s, keyEnd)
                     return zoneTrigger(key, places)
-                end
-                if prep == "at" then
-                    local npc, npcEnd = matchNpc(words)
-                    if npc and words[1] and ARTICLES[words[1][3]] then
-                        claim(s, npcEnd)
-                        return npcTrigger(npc)
-                    end
                 end
             end
             init = e + 1

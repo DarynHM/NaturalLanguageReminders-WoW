@@ -74,7 +74,10 @@ Saved variables: `NaturalLanguageRemindersDB` (account settings) and `NaturalLan
 - Bare aliases need 3+ letters (and not an everyday word), or capitals for 2-letter ones (`at IF`). Straight after "remind me" or "me", any alias counts.
 - Zone reminders fire on **arrival**. One made while you're already there is `armed = false` until you leave.
 - Unknown names are accepted with a "did you mean" warning and matched exactly.
-- NPC triggers: trainer / weapon master / wm, mailbox / mbox, vendor / merch / repair vendor, bank, guild bank / gbank, ah / auction house, fp / fm / flight master.
+- NPC triggers: trainer / weapon master / wm, mailbox / mbox, vendor / merch / repair vendor, bank / banker, guild bank / gbank, ah / auction house / auctioneer, fp / fm / flight master.
+  - Endings are stripped when the word isn't in the table as typed (`NPC_ENDINGS`: s, es, ing, ed, er), as long as the stem is 3+ letters: bankers, banking, vendors, mailboxes, auctions.
+  - Verb forms (`NPC_VERBS`): `next time I bank`, `when I'm training`, `whenever I repair`, `next time I fly`; without "I" only the -ing form (`when banking`).
+  - Bare form: `at bank` / `at AH` need no article (3+ letters or capitals); `in the bank` works for bank, guild bank and AH only. NPC words win a tie with a place name, because C_Map subzones such as "The Bank" would otherwise make `at the bank` a zone.
 - "inn" was dropped: there's no clean innkeeper event.
 - `DM` is deliberately not an alias (Deadmines or Dire Maul?).
 
@@ -107,7 +110,7 @@ Saved variables: `NaturalLanguageRemindersDB` (account settings) and `NaturalLan
 
 ## Testing and debugging
 
-- `tests/run.lua` covers the parser, letter codes, place arming, NPC firing and abbreviations (611 checks at the time of writing).
+- `tests/run.lua` covers the parser, letter codes, place arming, NPC firing and abbreviations (677 checks at the time of writing).
 - Smoke harnesses with stubbed WoW globals have been used to run the real `/remind` handler offline. Recreate one if needed: stub `SlashCmdList`, `CreateFrame`, the `Get*ZoneText` functions and `print`, then load the addon files with `loadfile(f)("NaturalLanguageReminders", ns)`.
 - **In game:**
   - `/remind debug` shows parses, zone changes and NPC events.

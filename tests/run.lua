@@ -288,6 +288,40 @@ do
     place("next time at the gbank deposit mats", "deposit mats", "the guild bank", { npc = "gbank" })
     place("check mbox when I get to the mbox", "check mbox", "a mailbox")
 
+    -- NPC words: endings, no article, verb forms
+    place("deposit mats at bank", "deposit mats", "the bank", { npc = "bank" })
+    place("at bank deposit mats", "deposit mats", "the bank", { npc = "bank" })
+    place("deposit mats in the bank", "deposit mats", "the bank", { npc = "bank" })
+    place("deposit mats at the bankers", "deposit mats", "the bank", { npc = "bank" })
+    place("next time I bank, deposit mats", "deposit mats", "the bank", { npc = "bank" })
+    place("when I'm banking deposit mats", "deposit mats", "the bank", { npc = "bank" })
+    place("when banking deposit mats", "deposit mats", "the bank", { npc = "bank" })
+    place("whenever I bank deposit mats", "deposit mats", "the bank", { npc = "bank", every = true })
+    place("next time I train learn swords", "learn swords", "a trainer", { npc = "trainer" })
+    place("when I'm training learn swords", "learn swords", "a trainer", { npc = "trainer" })
+    place("next time I repair sell greys", "sell greys", "a vendor", { npc = "vendor" })
+    place("next time I fly set hearth", "set hearth", "a flight master", { npc = "flight" })
+    place("next time I'm at the vendors sell greys", "sell greys", "a vendor", { npc = "vendor" })
+    place("next time I'm at the mailboxes send mats", "send mats", "a mailbox", { npc = "mailbox" })
+    place("next time I'm at the flight masters fly", "fly", "a flight master", { npc = "flight" })
+    place("next time I'm at a flightmaster fly", "fly", "a flight master", { npc = "flight" })
+    place("sell herbs at the auctions", "sell herbs", "the auction house", { npc = "ah" })
+    place("sell herbs at AH", "sell herbs", "the auction house", { npc = "ah" })
+    timed("drop by the bank at 5pm", "drop by the bank", ts(21, 17))
+    timed("train my dog at 5pm", "train my dog", ts(21, 17))
+    timed("read the banking guide at 5pm", "read the banking guide", ts(21, 17))
+    for _, input in ipairs({ "sell herbs at ah", "put it in the mail" }) do
+        -- short lowercase stays text (like short aliases); "in" only counts
+        -- for bank / guild bank / AH
+        local c = ctx(); c.places = REAL
+        check(input .. " [should error]", Parser.Parse(input, c) == nil)
+    end
+    -- A subzone called "The Bank" must not turn "at the bank" into a zone
+    REAL.names["bank"] = "The Bank"
+    place("deposit mats at the bank", "deposit mats", "the bank", { npc = "bank" })
+    place("deposit mats at bank", "deposit mats", "the bank", { npc = "bank" })
+    REAL.names["bank"] = nil
+
     timed("in if I fail at 5pm retry", "in if I fail retry", ts(21, 17))   -- lowercase "if" stays text
     timed("raid 2moro @ 7pm", "raid", ts(22, 19))
     timed("@5pm buy stocks", "buy stocks", ts(21, 17))
